@@ -1,0 +1,107 @@
+.dt-success {
+  min-height: 100vh;
+  background: #f7f7f8;
+  color: #171717;
+  padding: 60px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dt-success-card {
+  width: min(600px, 100%);
+  padding: 42px;
+  background: #fff;
+  border: 1px solid #e9e9ec;
+  border-radius: 18px;
+  text-align: center;
+}
+.dt-success-mark {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #edf7ef;
+  color: #278044;
+  font-size: 28px;
+  font-weight: 700;
+}
+.dt-success-label {
+  color: #7651b5;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+.dt-success-card h1 {
+  font-size: clamp(27px, 5vw, 38px);
+  letter-spacing: -1.2px;
+  margin: 12px 0;
+}
+.dt-success-intro {
+  color: #666;
+  font-size: 15px;
+}
+.dt-success-demo-notice {
+  padding: 13px;
+  margin: 24px 0;
+  border-radius: 8px;
+  background: #fff7e8;
+  color: #8a5a12;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.dt-success-details {
+  text-align: left;
+  border-top: 1px solid #eee;
+  margin: 24px 0;
+}
+.dt-success-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 13px;
+}
+.dt-success-details span {
+  color: #777;
+}
+.dt-success-details strong {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.dt-success-delivery {
+  color: #777;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.dt-success-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 24px;
+  margin-top: 14px;
+  border-radius: 8px;
+  background: #171717;
+  color: #fff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+@media (max-width: 520px) {
+  .dt-success {
+    padding: 25px 14px;
+  }
+  .dt-success-card {
+    padding: 28px 20px;
+  }
+  .dt-success-details div {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .dt-success-details strong {
+    text-align: left;
+  }
+}
