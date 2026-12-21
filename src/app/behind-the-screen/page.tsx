@@ -312,7 +312,7 @@ export default function BehindTheScreenPage() {
   <div className="footer-main">
 
     <div className="footer-brand">
-      <a className="footer-logo-box" href="https://digitoot.in" aria-label="Digitoot official website">
+      <a className="footer-logo-box" href="https://digitoot.com" aria-label="Digitoot official website">
         <Image
           src="/brand/digitoot-footer-logo.png"
           alt="Digitoot official logo"
@@ -323,8 +323,8 @@ export default function BehindTheScreenPage() {
 
       <div className="footer-brand-copy">
         <p className="footer-tagline">Digital knowledge. Delivered simply.</p>
-        <a className="footer-domain" href="https://digitoot.in">
-          digitoot.in
+        <a className="footer-domain" href="https://digitoot.com">
+          digitoot.com
         </a>
         <p className="footer-author-credit">
           Written &amp; Created by <strong>Ashutosh Gupta</strong>
@@ -354,3 +354,4 @@ export default function BehindTheScreenPage() {
     </main>
   );
 }
+
