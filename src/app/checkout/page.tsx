@@ -94,6 +94,12 @@ export default function CheckoutPage() {
       });
       const orderData = await orderResponse.json();
       if (!orderResponse.ok) throw new Error(orderData.error || "Unable to create your order. Please try again.");
+
+      sessionStorage.setItem("digitoot_pending_order", JSON.stringify({
+        orderId: orderData.orderId,
+        email: cleanEmail,
+      }));
+
       if (!window.Razorpay) throw new Error("Razorpay Checkout did not load. Please refresh and try again.");
 
       const checkout = new window.Razorpay({
@@ -132,9 +138,8 @@ export default function CheckoutPage() {
             sessionStorage.setItem("digitoot_verified_order", JSON.stringify(verifiedOrder));
             window.location.assign(`/payment-success?orderId=${encodeURIComponent(verification.orderId)}`);
           } catch (verificationError) {
-            const message = verificationError instanceof Error ? verificationError.message : "Payment verification failed.";
-            setError(`${message} Your payment may have been processed. Do not pay again until you contact support.`);
-            setLoading(false);
+            console.error("Browser verification did not complete. Checking payment status through the server.");
+            window.location.assign(`/payment-success?orderId=${encodeURIComponent(orderData.orderId)}`);
           }
         },
         modal: { ondismiss: () => setLoading(false) },

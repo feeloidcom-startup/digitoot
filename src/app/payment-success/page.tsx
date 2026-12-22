@@ -27,19 +27,82 @@ export default function PaymentSuccessPage() {
   const downloadStarted = useRef(false);
 
   useEffect(() => {
-    try {
-      const requestedOrderId = new URLSearchParams(window.location.search).get("orderId");
-      const saved = sessionStorage.getItem("digitoot_verified_order");
-      if (saved) {
-        const parsed = JSON.parse(saved) as VerifiedOrder;
-        if (parsed.status === "paid" && parsed.orderId && parsed.downloadUrl && parsed.orderId === requestedOrderId) {
-          setOrder(parsed);
+    let cancelled = false;
+
+    const confirmOrder = async () => {
+      const API_URL = (process.env.NEXT_PUBLIC_PAYMENT_API_URL || "http://localhost:4000").replace(/\/$/, "");
+
+      try {
+        const requestedOrderId = new URLSearchParams(window.location.search).get("orderId");
+        if (!requestedOrderId) throw new Error("Order reference is missing.");
+
+        const savedVerified = sessionStorage.getItem("digitoot_verified_order");
+        if (savedVerified) {
+          const parsed = JSON.parse(savedVerified) as VerifiedOrder;
+          if (parsed.status === "paid" && parsed.orderId === requestedOrderId && parsed.downloadUrl) {
+            if (!cancelled) setOrder(parsed);
+            return;
+          }
         }
+
+        const pendingRaw = sessionStorage.getItem("digitoot_pending_order");
+        if (!pendingRaw) throw new Error("Purchase details are unavailable in this browser.");
+
+        const pending = JSON.parse(pendingRaw) as { orderId?: string; email?: string };
+        if (pending.orderId !== requestedOrderId || !pending.email) {
+          throw new Error("Purchase details do not match this order.");
+        }
+
+        for (let attempt = 0; attempt < 30; attempt++) {
+          if (cancelled) return;
+
+          const response = await fetch(`${API_URL}/api/orders/status`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orderId: pending.orderId, email: pending.email }),
+            cache: "no-store",
+          });
+
+          const result = await response.json();
+
+          if (response.ok && result.verified === true && result.status === "paid" && result.downloadUrl) {
+            const verifiedOrder: VerifiedOrder = {
+              orderId: result.orderId,
+              paymentId: result.paymentId,
+              name: result.name,
+              email: result.email,
+              mobile: result.mobile,
+              product: result.product,
+              amount: result.amount,
+              status: "paid",
+              downloadUrl: result.downloadUrl,
+            };
+
+            sessionStorage.setItem("digitoot_verified_order", JSON.stringify(verifiedOrder));
+            sessionStorage.removeItem("digitoot_pending_order");
+
+            if (!cancelled) setOrder(verifiedOrder);
+            return;
+          }
+
+          if (response.status !== 202 && !response.ok) {
+            throw new Error(result.error || "Unable to verify this purchase.");
+          }
+
+          await new Promise(resolve => window.setTimeout(resolve, 2000));
+        }
+
+        throw new Error("Payment is still being confirmed. Please check your purchase email before trying again.");
+      } catch (error) {
+        console.error("Purchase confirmation:", error);
+        if (!cancelled) setOrder(null);
+      } finally {
+        if (!cancelled) setChecked(true);
       }
-    } catch {
-      setOrder(null);
-    }
-    setChecked(true);
+    };
+
+    void confirmOrder();
+    return () => { cancelled = true; };
   }, []);
 
   useEffect(() => {

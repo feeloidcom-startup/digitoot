@@ -508,6 +508,57 @@ app.post("/api/payments/verify", express.json(), async (req: Request, res: Respo
   }
 });
 
+app.post("/api/orders/status", express.json(), async (req: Request, res: Response) => {
+  try {
+    const orderId = String(req.body.orderId || "").trim();
+    const email = String(req.body.email || "").trim().toLowerCase();
+
+    if (!orderId || orderId.length > 100 ||
+        !/^[a-zA-Z0-9._%+-]+@gmail\.com$/.test(email)) {
+      return res.status(400).json({ error: "Valid order details are required." });
+    }
+
+    const db = getFirebase();
+    const snap = await db.collection("digitoot_orders").doc(orderId).get();
+
+    if (!snap.exists) {
+      return res.status(404).json({ error: "Order not found." });
+    }
+
+    const order = snap.data()!;
+
+    if (order.email !== email) {
+      return res.status(404).json({ error: "Order not found." });
+    }
+
+    if (order.status !== "paid" ||
+        order.amount !== PRODUCT_AMOUNT ||
+        order.currency !== "INR" ||
+        !order.paymentId) {
+      return res.status(202).json({ verified: false, status: order.status || "pending" });
+    }
+
+    const token = createDownloadToken(orderId, email);
+    const baseUrl = process.env.API_PUBLIC_URL || `http://localhost:${PORT}`;
+    const downloadUrl = `${baseUrl}/api/download/${token}`;
+
+    return res.json({
+      verified: true,
+      orderId,
+      paymentId: order.paymentId,
+      name: order.name,
+      email: order.email,
+      mobile: order.mobile,
+      product: order.product,
+      amount: order.amount / 100,
+      status: "paid",
+      downloadUrl,
+    });
+  } catch (error) {
+    console.error("Order status error:", error);
+    return res.status(500).json({ error: "Unable to check order status." });
+  }
+});
 app.post(
   "/api/webhooks/razorpay",
   express.raw({ type: "application/json" }),
