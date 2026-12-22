@@ -344,6 +344,7 @@ export default function BehindTheScreenPage() {
       <a href="/terms">Terms &amp; Conditions</a>
       <a href="/privacy">Privacy Policy</a>
       <a href="/refund-policy">Refund Policy</a>
+      <a href="mailto:support@digitoot.com">Support: support@digitoot.com</a>
     </div>
 
     <span className="footer-bottom-note">

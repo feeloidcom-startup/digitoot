@@ -23,7 +23,7 @@ type VerifiedOrder = {
 export default function PaymentSuccessPage() {
   const [order, setOrder] = useState<VerifiedOrder | null>(null);
   const [checked, setChecked] = useState(false);
-  const [downloadStatus, setDownloadStatus] = useState("Preparing your book download…");
+  const [downloadStatus, setDownloadStatus] = useState("Preparing your book downloadâ€¦");
   const downloadStarted = useRef(false);
 
   useEffect(() => {
@@ -137,36 +137,59 @@ export default function PaymentSuccessPage() {
     void startDownload();
   }, [order]);
 
-  if (!checked) return <main className="dt-success"><p className="dt-success-loading">Confirming your verified purchase…</p></main>;
+  if (!checked) return <main className="dt-success"><p className="dt-success-loading">Confirming your verified purchaseâ€¦</p></main>;
 
   if (!order) {
     return (
       <main className="dt-success">
-        <div className="dt-success-card dt-success-error-card">
-          <span className="dt-success-label">DIGITOOT · ORDER SUPPORT</span>
-          <h1>We couldn’t confirm this order in this browser.</h1>
-          <p>Please check your purchase confirmation email. If money was deducted but you did not receive confirmation, contact support before attempting another payment.</p>
-          <Link href="/behind-the-screen" className="dt-success-secondary">Back to product</Link>
+        <div className="dt-success-wrap">
+          <div className="dt-success-card dt-success-error-card">
+            <span className="dt-success-label">DIGITOOT · PURCHASE UPDATE</span>
+            <div className="dt-success-info-mark">i</div>
+            <h1>A Technical Issue Occurred</h1>
+            <p>
+              We’re experiencing a technical issue displaying your payment confirmation.
+            </p>
+            <p>
+              If your payment was successful, your download link has been sent to the email address you provided during checkout.
+            </p>
+            <p>
+              Please check your inbox and spam folder.
+            </p>
+            <a
+              href="https://mail.google.com/mail/u/0/#inbox"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="dt-success-email-link"
+            >
+              Open Email Inbox
+            </a>
+            <p className="dt-success-no-repayment">
+              There is no need to make another payment while checking your email.
+            </p>
+            <Link href="/behind-the-screen" className="dt-success-secondary">
+              Back to Digitoot
+            </Link>
+          </div>
         </div>
       </main>
     );
   }
-
   const firstName = order.firstName || order.name.split(" ")[0];
 
   return (
     <main className="dt-success">
       <div className="dt-success-wrap">
-        <Link href="/behind-the-screen" className="dt-success-back">← Back to Digitoot</Link>
+        <Link href="/behind-the-screen" className="dt-success-back">â† Back to Digitoot</Link>
         <section className="dt-success-card">
           <div className="dt-success-topline"><span>DIGITOOT</span><span>SECURE ORDER CONFIRMATION</span></div>
-          <div className="dt-success-mark" aria-label="Payment successful">✓</div>
+          <div className="dt-success-mark" aria-label="Payment successful">âœ“</div>
           <span className="dt-success-label">PAYMENT VERIFIED</span>
           <h1>Congratulations, {firstName}<span>!</span></h1>
           <p className="dt-success-intro">Your purchase is confirmed. Your next chapter starts now.</p>
 
           <div className="dt-success-book">
-            <div className="dt-success-cover"><Image src="/products/behind-the-screen-cover.png" alt="Behind the Screen — The Faceless Creator Playbook cover" width={420} height={560} priority /></div>
+            <div className="dt-success-cover"><Image src="/products/behind-the-screen-cover.png" alt="Behind the Screen â€” The Faceless Creator Playbook cover" width={420} height={560} priority /></div>
             <div className="dt-success-book-copy">
               <span className="dt-success-kicker">YOUR DIGITAL EDITION</span>
               <h2>Behind the Screen</h2>
@@ -175,19 +198,19 @@ export default function PaymentSuccessPage() {
             </div>
           </div>
 
-          <div className="dt-success-download-state" role="status"><span className="dt-success-download-icon">↓</span><p>{downloadStatus}</p></div>
-          <a href={order.downloadUrl} className="dt-success-button">Download your playbook <span aria-hidden="true">→</span></a>
+          <div className="dt-success-download-state" role="status"><span className="dt-success-download-icon">â†“</span><p>{downloadStatus}</p></div>
+          <a href={order.downloadUrl} className="dt-success-button">Download your playbook <span aria-hidden="true">â†’</span></a>
 
           <div className="dt-success-details">
             <div><span>Order ID</span><strong>{order.orderId}</strong></div>
             <div><span>Payment ID</span><strong>{order.paymentId}</strong></div>
             <div><span>Email</span><strong>{order.email}</strong></div>
             <div><span>Mobile</span><strong>{order.mobile}</strong></div>
-            <div><span>Amount paid</span><strong>₹{order.amount}</strong></div>
+            <div><span>Amount paid</span><strong>â‚¹{order.amount}</strong></div>
             <div><span>Payment status</span><strong className="dt-payment-verified">Verified · Paid</strong></div>
           </div>
 
-          <div className="dt-success-email"><span className="dt-success-email-check">✓</span><p><strong>{order.emailSent ? "Purchase confirmation sent to your inbox" : "Your purchase email is being prepared"}</strong><br />{order.emailSent ? <>The download link and order details were sent to <b>{order.email}</b>. Please check your inbox and spam folder.</> : <>Your verified order is saved. The confirmation email is being processed for <b>{order.email}</b>. If it does not arrive, check your spam folder.</>}</p></div>
+          <div className="dt-success-email"><span className="dt-success-email-check">âœ“</span><p><strong>{order.emailSent ? "Purchase confirmation sent to your inbox" : "Your purchase email is being prepared"}</strong><br />{order.emailSent ? <>The download link and order details were sent to <b>{order.email}</b>. Please check your inbox and spam folder.</> : <>Your verified order is saved. The confirmation email is being processed for <b>{order.email}</b>. If it does not arrive, check your spam folder.</>}</p></div>
           <p className="dt-success-footnote">Your secure email download link is valid for 7 days. Save the PDF to your device for future access.</p>
           <Link href="/behind-the-screen" className="dt-success-secondary">Return to product page</Link>
         </section>
@@ -196,3 +219,4 @@ export default function PaymentSuccessPage() {
     </main>
   );
 }
+

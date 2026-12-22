@@ -42,3 +42,87 @@
 .dt-success-error-card p { color:var(--success-muted); font-size:13px; line-height:1.8; }
 @media(max-width:560px) { .dt-success { padding:20px 12px 32px; } .dt-success-card { padding:22px 17px 25px; } .dt-success-topline { font-size:8px; letter-spacing:1.2px; } .dt-success-book { gap:14px; padding:12px; } .dt-success-cover { flex-basis:82px; width:82px; } .dt-success-book-copy h2 { font-size:17px; } .dt-success-details div { align-items:flex-start; gap:10px; } .dt-success-details strong { max-width:65%; } }
 @media(prefers-reduced-motion:reduce) { .dt-success * { transition:none!important; } }
+
+/* Digitoot technical issue fallback - matching success page theme */
+.dt-success-error-card {
+  padding: 42px 38px 38px;
+  background: #ffffff;
+  border: 1px solid #e4ebf4;
+  border-radius: 18px;
+  box-shadow: 0 14px 42px rgba(11,30,58,.055);
+  text-align: center;
+}
+
+.dt-success-info-mark {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  margin: 25px auto 16px;
+  border-radius: 50%;
+  background: #eaf1ff;
+  color: #2463eb;
+  font: 800 23px 'Manrope', sans-serif;
+}
+
+.dt-success-error-card h1 {
+  margin: 10px 0 18px;
+  color: #0b1e3a;
+  font: 800 clamp(27px,4.5vw,36px)/1.2 'Manrope',sans-serif;
+  letter-spacing: -1.2px;
+}
+
+.dt-success-error-card p {
+  max-width: 540px;
+  margin: 12px auto;
+  color: #657184;
+  font: 400 14px/1.8 'DM Sans',sans-serif;
+}
+
+.dt-success-error-card .dt-success-no-repayment {
+  margin: 22px auto 8px;
+  padding: 14px 17px;
+  border: 1px solid #dce7fb;
+  border-radius: 12px;
+  background: #f3f7ff;
+  color: #2856a5;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+@media(max-width:560px) {
+  .dt-success-error-card {
+    padding: 28px 18px 27px;
+    border-radius: 16px;
+  }
+
+  .dt-success-error-card h1 {
+    font-size: 27px;
+    letter-spacing: -.8px;
+  }
+
+  .dt-success-error-card p {
+    font-size: 13px;
+    line-height: 1.75;
+  }
+}
+
+/* Open email inbox button */
+.dt-success-email-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 18px auto 8px;
+  padding: 13px 25px;
+  border-radius: 12px;
+  background: #2463eb;
+  color: #ffffff;
+  font: 700 14px 'DM Sans', sans-serif;
+  text-decoration: none;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.dt-success-email-link:hover {
+  background: #174fc7;
+  transform: translateY(-1px);
+}
