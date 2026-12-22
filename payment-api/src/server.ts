@@ -158,6 +158,165 @@ async function sendConfirmation(
       '"': "&quot;", "'": "&#39;",
     })[c]!);
 
+  const customerName = safe(name);
+  const safeOrderId = safe(orderId);
+  const safeDownloadUrl = safe(downloadUrl);
+  const safeProductName = safe(PRODUCT_NAME);
+
+  const logoUrl = "https://digitoot.com/brand/digitoot-logo-white-background.png";
+  const coverUrl = "https://digitoot.com/products/behind-the-screen-cover.png";
+
+  const html = `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Your Digitoot Purchase is Confirmed</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f3f6fc;font-family:Arial,Helvetica,sans-serif;color:#14213d;">
+  <div style="display:none;font-size:1px;color:#f3f6fc;max-height:0;overflow:hidden;">
+    Your payment is verified. Your Behind the Screen playbook is ready.
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f3f6fc;padding:32px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;">
+
+          <tr>
+            <td align="center" style="background:#101d38;padding:30px 20px 26px;">
+              <img src="${logoUrl}" width="132" alt="Digitoot" style="display:block;width:132px;max-width:100%;height:auto;border:0;">
+              <p style="margin:20px 0 0;color:#a9c5ff;font-size:11px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;">
+                Digital knowledge. Delivered simply.
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td align="center" style="padding:36px 28px 16px;">
+              <div style="display:inline-block;background:#e9f8ef;color:#18834c;border-radius:30px;padding:9px 16px;font-size:12px;font-weight:bold;">
+                &#10003;&nbsp; PAYMENT VERIFIED
+              </div>
+              <h1 style="margin:22px 0 10px;color:#101d38;font-size:29px;line-height:1.25;">
+                Your purchase is confirmed!
+              </h1>
+              <p style="margin:0;color:#65738a;font-size:15px;line-height:1.7;">
+                Thank you, <strong style="color:#14213d;">${customerName}</strong>.<br>
+                Your creator journey starts here.
+              </p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:20px 28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f3f6fc;border-radius:12px;">
+                <tr>
+                  <td width="145" valign="middle" align="center" style="padding:20px 12px;">
+                    <img src="${coverUrl}" width="112" alt="Behind the Screen ebook cover" style="display:block;width:112px;max-width:100%;height:auto;border:0;background:#ffffff;">
+                  </td>
+                  <td valign="middle" style="padding:20px 16px 20px 4px;">
+                    <p style="margin:0 0 9px;color:#2463eb;font-size:10px;font-weight:bold;letter-spacing:2px;">
+                      YOUR DIGITAL EDITION
+                    </p>
+                    <h2 style="margin:0 0 7px;color:#101d38;font-size:21px;line-height:1.3;">
+                      Behind the Screen
+                    </h2>
+                    <p style="margin:0;color:#65738a;font-size:13px;line-height:1.6;">
+                      The Faceless Creator Playbook
+                    </p>
+                    <p style="margin:12px 0 0;color:#2463eb;font-size:12px;font-weight:bold;">
+                      PDF &bull; Ready to download
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td align="center" style="padding:8px 28px 20px;">
+              <p style="margin:0 0 20px;color:#65738a;font-size:14px;line-height:1.7;">
+                Your secure digital book is ready. Use the button below to download and save your copy.
+              </p>
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td align="center" bgcolor="#2463eb" style="border-radius:9px;">
+                    <a href="${safeDownloadUrl}" target="_blank" style="display:inline-block;padding:17px 34px;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;border-radius:9px;">
+                      Download Your E-book &nbsp; &#8594;
+                    </a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:0 28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr><td style="border-top:1px solid #e8edf5;font-size:1px;">&nbsp;</td></tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:20px 32px 28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td style="padding:10px 0;color:#78869b;font-size:13px;">Order ID</td>
+                  <td align="right" style="padding:10px 0;color:#14213d;font-size:13px;font-weight:bold;word-break:break-all;">${safeOrderId}</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;color:#78869b;font-size:13px;">Product</td>
+                  <td align="right" style="padding:10px 0;color:#14213d;font-size:13px;">Behind the Screen</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;color:#78869b;font-size:13px;">Amount paid</td>
+                  <td align="right" style="padding:10px 0;color:#14213d;font-size:16px;font-weight:bold;">&#8377;199</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;color:#78869b;font-size:13px;">Payment status</td>
+                  <td align="right" style="padding:10px 0;color:#18834c;font-size:13px;font-weight:bold;">Verified &bull; Paid</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="padding:0 28px 28px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#fff8e9;border-radius:9px;">
+                <tr>
+                  <td style="padding:15px 17px;color:#80612a;font-size:12px;line-height:1.7;">
+                    <strong>Important:</strong> This secure download link expires in 15 minutes. Please download your ebook and save it to your device after purchase.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <tr>
+            <td align="center" style="background:#101d38;padding:27px 20px;">
+              <p style="margin:0 0 8px;color:#ffffff;font-size:15px;font-weight:bold;">
+                Thank you for choosing Digitoot.
+              </p>
+              <p style="margin:0 0 14px;color:#b7c6df;font-size:12px;line-height:1.7;">
+                Digital knowledge. Delivered simply.
+              </p>
+              <a href="https://digitoot.com" style="color:#9dbdff;font-size:12px;text-decoration:none;">digitoot.com</a>
+              <p style="margin:16px 0 0;color:#91a1bb;font-size:11px;">
+                Need help? Contact support@digitoot.com
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -168,7 +327,17 @@ async function sendConfirmation(
       from,
       to: [email],
       subject: "Your Digitoot Purchase is Confirmed!",
-      html: `<h1>Digitoot</h1><h2>Thank you, ${safe(name)}!</h2><p>Your payment has been verified.</p><p>Product: ${safe(PRODUCT_NAME)}</p><p>Order ID: ${safe(orderId)}</p><p>Amount paid: ₹199</p><p><a href="${downloadUrl}">Download Your E-book</a></p><p>This secure download link expires in 15 minutes. Please download and save your file after purchase.</p>`,
+      html,
+      text: [
+        `Thank you, ${name}!`,
+        "Your payment has been verified.",
+        `Product: ${PRODUCT_NAME}`,
+        `Order ID: ${orderId}`,
+        "Amount paid: INR 199",
+        `Download your ebook: ${downloadUrl}`,
+        "This secure download link expires in 15 minutes.",
+        "Digitoot - https://digitoot.com",
+      ].join("\n\n"),
     }),
   });
 
