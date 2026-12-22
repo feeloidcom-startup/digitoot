@@ -39,6 +39,10 @@
     "exclude":  [
                     "node_modules",
                     "admin-panel",
-                    "admin-panel/**"
+                    "admin-panel/**",
+                    "backup-*",
+                    "backup-*/**",
+                    "payment-api",
+                    "payment-api/**"
                 ]
 }

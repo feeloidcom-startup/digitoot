@@ -3560,3 +3560,82 @@ html {
     margin-top: 0;
   }
 }
+
+
+/* DIGITOOT — ACTIVE PRODUCT CHECKOUT CTA */
+.buy-details .buy-button,
+.buy-details a.button-primary.buy-button {
+  width: 100% !important;
+  min-height: 58px !important;
+  padding: 17px 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 16px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 9px !important;
+  background: linear-gradient(105deg, #2463eb 0%, #315fd5 52%, #11a9c8 100%) !important;
+  color: #ffffff !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.12px !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  text-decoration: none !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
+  box-shadow: 0 9px 22px rgba(36, 99, 235, 0.22), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.buy-details .buy-button span {
+  color: #ffffff !important;
+  font-family: 'DM Sans', sans-serif !important;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  transition: transform .2s ease !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .buy-details .buy-button:hover,
+  .buy-details a.button-primary.buy-button:hover {
+    transform: translateY(-2px) !important;
+    filter: saturate(1.06) !important;
+    box-shadow: 0 13px 27px rgba(36, 99, 235, 0.28), inset 0 1px 0 rgba(255,255,255,.18) !important;
+  }
+
+  .buy-details .buy-button:hover span {
+    transform: translateX(3px) !important;
+  }
+}
+
+.buy-details .buy-button:active {
+  transform: translateY(0) scale(.99) !important;
+  box-shadow: 0 5px 13px rgba(36, 99, 235, 0.2) !important;
+}
+
+.buy-details .buy-button:focus-visible {
+  outline: 3px solid rgba(17, 183, 211, .38) !important;
+  outline-offset: 3px !important;
+}
+
+@media (max-width: 560px) {
+  .buy-details .buy-button,
+  .buy-details a.button-primary.buy-button {
+    min-height: 56px !important;
+    padding: 16px 18px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buy-details .buy-button,
+  .buy-details .buy-button span {
+    transition: none !important;
+  }
+}
+

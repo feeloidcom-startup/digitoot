@@ -71,3 +71,20 @@ next-env.d.ts
 # All backup variants
 *.backup-*
 .vercel
+
+# Digitoot local backups
+backup-*/
+backup-*
+
+# Payment API private files
+payment-api/.env
+payment-api/.env.*
+!payment-api/.env.example
+payment-api/node_modules/
+payment-api/dist/
+payment-api/private/
+payment-api/private/ebooks/*.pdf
+
+# Local credentials
+*firebase-adminsdk*.json
+service-account*.json
