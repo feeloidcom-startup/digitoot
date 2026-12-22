@@ -1,4 +1,4 @@
-import express, { Request, Response } from "express";
+﻿import express, { Request, Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
@@ -13,7 +13,7 @@ dotenv.config();
 
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
-const PRODUCT_NAME = "Behind the Screen — The Faceless Creator Playbook";
+const PRODUCT_NAME = "Behind the Screen â€” The Faceless Creator Playbook";
 const PRODUCT_AMOUNT = 19900;
 
 const frontendUrl = process.env.FRONTEND_URL;
@@ -24,8 +24,27 @@ if (!frontendUrl || !downloadSecret || downloadSecret.length < 32) {
 }
 
 app.use(helmet());
+const allowedOrigins = new Set([
+  frontendUrl,
+  "https://digitoot.com",
+  "https://www.digitoot.com",
+]);
+
 app.use(cors({
-  origin: frontendUrl,
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.has(origin)) {
+      return callback(null, true);
+    }
+
+    if (
+      process.env.NODE_ENV !== "production" &&
+      origin === "http://localhost:3000"
+    ) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Origin not allowed by CORS"));
+  },
   methods: ["GET", "POST"],
   allowedHeaders: ["Content-Type", "Authorization"],
 }));
@@ -163,7 +182,7 @@ async function sendConfirmation(
   const safeDownloadUrl = safe(downloadUrl);
   const safeProductName = safe(PRODUCT_NAME);
 
-  const logoUrl = "https://digitoot.com/brand/digitoot-logo-white-background.png";
+  const logoUrl = "https://digitoot.com/brand/digitoot-email-logo.png";
   const coverUrl = "https://digitoot.com/products/behind-the-screen-cover.png";
 
   const html = `
@@ -210,23 +229,25 @@ async function sendConfirmation(
           </tr>
 
           <tr>
-            <td style="padding:20px 28px;">
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f3f6fc;border-radius:12px;">
+            <td style="padding:20px 22px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;background:#f1f6ff;border-radius:16px;">
                 <tr>
-                  <td width="145" valign="middle" align="center" style="padding:20px 12px;">
-                    <img src="${coverUrl}" width="112" alt="Behind the Screen ebook cover" style="display:block;width:112px;max-width:100%;height:auto;border:0;background:#ffffff;">
+                  <td align="center" style="padding:24px 18px 12px;">
+                    <img src="${coverUrl}" width="180" alt="Behind the Screen ebook cover" style="display:block;width:180px;max-width:100%;height:auto;border:0;border-radius:8px;background:#ffffff;">
                   </td>
-                  <td valign="middle" style="padding:20px 16px 20px 4px;">
-                    <p style="margin:0 0 9px;color:#2463eb;font-size:10px;font-weight:bold;letter-spacing:2px;">
+                </tr>
+                <tr>
+                  <td align="center" style="padding:12px 22px 25px;">
+                    <p style="margin:0 0 10px;color:#2463eb;font-size:10px;font-weight:bold;letter-spacing:2px;">
                       YOUR DIGITAL EDITION
                     </p>
-                    <h2 style="margin:0 0 7px;color:#101d38;font-size:21px;line-height:1.3;">
+                    <h2 style="margin:0 0 8px;color:#101d38;font-size:23px;line-height:1.3;font-weight:bold;">
                       Behind the Screen
                     </h2>
-                    <p style="margin:0;color:#65738a;font-size:13px;line-height:1.6;">
+                    <p style="margin:0;color:#65738a;font-size:14px;line-height:1.6;">
                       The Faceless Creator Playbook
                     </p>
-                    <p style="margin:12px 0 0;color:#2463eb;font-size:12px;font-weight:bold;">
+                    <p style="margin:14px 0 0;color:#087fbd;font-size:12px;font-weight:bold;">
                       PDF &bull; Ready to download
                     </p>
                   </td>
@@ -240,10 +261,10 @@ async function sendConfirmation(
               <p style="margin:0 0 20px;color:#65738a;font-size:14px;line-height:1.7;">
                 Your secure digital book is ready. Use the button below to download and save your copy.
               </p>
-              <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="width:100%;">
                 <tr>
-                  <td align="center" bgcolor="#2463eb" style="border-radius:9px;">
-                    <a href="${safeDownloadUrl}" target="_blank" style="display:inline-block;padding:17px 34px;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;border-radius:9px;">
+                  <td align="center" bgcolor="#2463eb" style="border-radius:12px;background:#2463eb;">
+                    <a href="${safeDownloadUrl}" target="_blank" style="display:block;padding:19px 12px;color:#ffffff;font-size:16px;line-height:22px;font-weight:bold;text-decoration:none;border-radius:12px;text-align:center;">
                       Download Your E-book &nbsp; &#8594;
                     </a>
                   </td>
@@ -647,4 +668,7 @@ app.get("/health", (_req: Request, res: Response) => {
 app.listen(PORT, () => {
   console.log(`Digitoot Payment API listening on port ${PORT}`);
 });
+
+
+
 
