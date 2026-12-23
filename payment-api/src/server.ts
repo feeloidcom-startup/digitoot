@@ -118,7 +118,7 @@ function createDownloadToken(orderId: string, email: string) {
   const payload = Buffer.from(JSON.stringify({
     orderId,
     email,
-    expiresAt: Date.now() + 15 * 60 * 1000,
+    expiresAt: Date.now() + 6 * 60 * 60 * 1000,
   })).toString("base64url");
 
   const signature = crypto
@@ -168,7 +168,8 @@ async function sendConfirmation(
 
   if (!apiKey || !from) {
     console.error("Resend is not configured; confirmation email skipped.");
-    return;
+    return { sent: false };
+
   }
 
   const safe = (value: string) =>
@@ -309,7 +310,7 @@ async function sendConfirmation(
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#fff8e9;border-radius:9px;">
                 <tr>
                   <td style="padding:15px 17px;color:#80612a;font-size:12px;line-height:1.7;">
-                    <strong>Important:</strong> This secure download link expires in 15 minutes. Please download your ebook and save it to your device after purchase.
+                    <strong>Important:</strong> This secure download link expires in 6 hours. Please download your ebook and save it to your device after purchase.
                   </td>
                 </tr>
               </table>
@@ -356,7 +357,7 @@ async function sendConfirmation(
         `Order ID: ${orderId}`,
         "Amount paid: INR 199",
         `Download your ebook: ${downloadUrl}`,
-        "This secure download link expires in 15 minutes.",
+        "This secure download link expires in 6 hours.",
         "Digitoot - https://digitoot.com",
       ].join("\n\n"),
     }),
@@ -364,7 +365,80 @@ async function sendConfirmation(
 
   if (!response.ok) {
     console.error("Resend delivery failed:", await response.text());
+    return { sent: false };
   }
+
+  const result = await response.json().catch(() => ({}));
+  return { sent: true, messageId: result.id || null };
+}
+
+
+async function sendOrderConfirmation(orderId: string) {
+  const db = getFirebase();
+  const ref = db.collection("digitoot_orders").doc(orderId);
+  const now = Date.now();
+
+  const claim: any = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return { claimed: false };
+
+    const order = snap.data()!;
+    if (order.status !== "paid" || order.emailStatus === "sent") {
+      return { claimed: false };
+    }
+
+    const attempts = Number(order.emailAttempts || 0);
+    const lastAttempt = Number(order.emailLastAttemptAt || 0);
+    const lockAt = Number(order.emailLockAt || 0);
+
+    if (order.emailStatus === "sending" && now - lockAt < 5 * 60 * 1000) {
+      return { claimed: false };
+    }
+
+    if (attempts >= 5) return { claimed: false };
+
+    if (attempts > 0 && now - lastAttempt < 60 * 1000) {
+      return { claimed: false };
+    }
+
+    tx.update(ref, {
+      emailStatus: "sending",
+      emailAttempts: attempts + 1,
+      emailLastAttemptAt: now,
+      emailLockAt: now,
+      emailLastError: admin.firestore.FieldValue.delete(),
+    });
+
+    return { claimed: true, order };
+  });
+
+  if (!claim.claimed) return;
+
+  let result: any = { sent: false };
+
+  try {
+    const token = createDownloadToken(orderId, claim.order.email);
+    const baseUrl = process.env.API_PUBLIC_URL || `http://localhost:${PORT}`;
+    const downloadUrl = `${baseUrl}/api/download/${token}`;
+
+    result = await sendConfirmation(
+      claim.order.email,
+      claim.order.name,
+      orderId,
+      downloadUrl
+    );
+  } catch (error) {
+    console.error("Confirmation email error:", error);
+  }
+
+  await ref.update({
+    emailStatus: result?.sent ? "sent" : "failed",
+    emailSent: Boolean(result?.sent),
+    emailMessageId: result?.messageId || null,
+    emailLastError: result?.sent ? null : "Email provider did not accept the message.",
+    emailUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    emailLockAt: admin.firestore.FieldValue.delete(),
+  });
 }
 
 async function markPaymentVerified(
@@ -414,13 +488,10 @@ async function markPaymentVerified(
   const baseUrl = process.env.API_PUBLIC_URL || `http://localhost:${PORT}`;
   const downloadUrl = `${baseUrl}/api/download/${token}`;
 
-  if (!result.alreadyPaid) {
-    await sendConfirmation(
-      result.order.email,
-      result.order.name,
-      orderId,
-      downloadUrl
-    );
+  try {
+    await sendOrderConfirmation(orderId);
+  } catch (emailError) {
+    console.error("Email processing failed; verified payment remains valid:", emailError);
   }
 
   return {
@@ -559,6 +630,14 @@ app.post("/api/orders/status", express.json(), async (req: Request, res: Respons
       return res.status(202).json({ verified: false, status: order.status || "pending" });
     }
 
+    try {
+    await sendOrderConfirmation(orderId);
+  } catch (emailError) {
+    console.error("Email processing failed; verified payment remains valid:", emailError);
+  }
+
+    const latestSnap = await db.collection("digitoot_orders").doc(orderId).get();
+    const latestOrder = latestSnap.data()!;
     const token = createDownloadToken(orderId, email);
     const baseUrl = process.env.API_PUBLIC_URL || `http://localhost:${PORT}`;
     const downloadUrl = `${baseUrl}/api/download/${token}`;
@@ -566,14 +645,17 @@ app.post("/api/orders/status", express.json(), async (req: Request, res: Respons
     return res.json({
       verified: true,
       orderId,
-      paymentId: order.paymentId,
-      name: order.name,
-      email: order.email,
-      mobile: order.mobile,
-      product: order.product,
-      amount: order.amount / 100,
+      paymentId: latestOrder.paymentId,
+      name: latestOrder.name,
+      email: latestOrder.email,
+      mobile: latestOrder.mobile,
+      product: latestOrder.product,
+      amount: latestOrder.amount / 100,
       status: "paid",
       downloadUrl,
+      emailStatus: latestOrder.emailStatus || "pending",
+      emailSent: latestOrder.emailStatus === "sent",
+      emailAttempts: latestOrder.emailAttempts || 0,
     });
   } catch (error) {
     console.error("Order status error:", error);

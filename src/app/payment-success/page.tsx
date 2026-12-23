@@ -18,6 +18,8 @@ type VerifiedOrder = {
   status: "paid";
   downloadUrl: string;
   emailSent?: boolean;
+  emailStatus?: "pending" | "sending" | "sent" | "failed";
+  emailAttempts?: number;
 };
 
 export default function PaymentSuccessPage() {
@@ -36,21 +38,20 @@ export default function PaymentSuccessPage() {
         const requestedOrderId = new URLSearchParams(window.location.search).get("orderId");
         if (!requestedOrderId) throw new Error("Order reference is missing.");
 
-        const savedVerified = sessionStorage.getItem("digitoot_verified_order");
-        if (savedVerified) {
-          const parsed = JSON.parse(savedVerified) as VerifiedOrder;
-          if (parsed.status === "paid" && parsed.orderId === requestedOrderId && parsed.downloadUrl) {
-            if (!cancelled) setOrder(parsed);
-            return;
-          }
-        }
+        const savedRaw = sessionStorage.getItem("digitoot_verified_order");
+        const saved = savedRaw ? JSON.parse(savedRaw) as VerifiedOrder : null;
 
         const pendingRaw = sessionStorage.getItem("digitoot_pending_order");
-        if (!pendingRaw) throw new Error("Purchase details are unavailable in this browser.");
+        const pending = pendingRaw
+          ? JSON.parse(pendingRaw) as { orderId?: string; email?: string }
+          : null;
 
-        const pending = JSON.parse(pendingRaw) as { orderId?: string; email?: string };
-        if (pending.orderId !== requestedOrderId || !pending.email) {
-          throw new Error("Purchase details do not match this order.");
+        const email =
+          pending?.orderId === requestedOrderId ? pending.email :
+          saved?.orderId === requestedOrderId ? saved.email : undefined;
+
+        if (!email) {
+          throw new Error("Purchase details are unavailable. Please contact support with your order reference.");
         }
 
         for (let attempt = 0; attempt < 30; attempt++) {
@@ -59,7 +60,7 @@ export default function PaymentSuccessPage() {
           const response = await fetch(`${API_URL}/api/orders/status`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ orderId: pending.orderId, email: pending.email }),
+            body: JSON.stringify({ orderId: requestedOrderId, email }),
             cache: "no-store",
           });
 
@@ -76,6 +77,9 @@ export default function PaymentSuccessPage() {
               amount: result.amount,
               status: "paid",
               downloadUrl: result.downloadUrl,
+              emailStatus: result.emailStatus || (result.emailSent ? "sent" : "pending"),
+              emailSent: result.emailSent === true,
+              emailAttempts: result.emailAttempts || 0,
             };
 
             sessionStorage.setItem("digitoot_verified_order", JSON.stringify(verifiedOrder));
@@ -151,7 +155,7 @@ export default function PaymentSuccessPage() {
               We’re experiencing a technical issue displaying your payment confirmation.
             </p>
             <p>
-              If your payment was successful, your download link has been sent to the email address you provided during checkout.
+              We could not confirm your purchase status in this browser. Please do not pay again. Contact support@digitoot.com with your order reference so we can check your payment.
             </p>
             <p>
               Please check your inbox and spam folder.
@@ -210,8 +214,28 @@ export default function PaymentSuccessPage() {
             <div><span>Payment status</span><strong className="dt-payment-verified">Verified · Paid</strong></div>
           </div>
 
-          <div className="dt-success-email"><span className="dt-success-email-check">âœ“</span><p><strong>{order.emailSent ? "Purchase confirmation sent to your inbox" : "Your purchase email is being prepared"}</strong><br />{order.emailSent ? <>The download link and order details were sent to <b>{order.email}</b>. Please check your inbox and spam folder.</> : <>Your verified order is saved. The confirmation email is being processed for <b>{order.email}</b>. If it does not arrive, check your spam folder.</>}</p></div>
-          <p className="dt-success-footnote">Your secure email download link is valid for 7 days. Save the PDF to your device for future access.</p>
+           <div className="dt-success-email">
+            <span className="dt-success-email-check">OK</span>
+            <p>
+              <strong>
+                {order.emailStatus === "sent"
+                  ? "Confirmation email accepted by our email provider"
+                  : order.emailStatus === "failed"
+                  ? "Your payment is verified, but the confirmation email could not be sent yet"
+                  : order.emailStatus === "sending"
+                  ? "Your confirmation email is being processed"
+                  : "Your payment is verified; email confirmation is pending"}
+              </strong>
+              <br />
+              {order.emailStatus === "sent"
+                ? <>The confirmation was accepted for <b>{order.email}</b>. Please check your inbox and spam folder.</>
+                : order.emailStatus === "failed"
+                ? <>Your book is available to download below. If you need help with your confirmation email, contact support@digitoot.com.</>
+                : <>Your verified purchase is saved for <b>{order.email}</b>. Your download is available below.</>}
+            </p>
+          </div>
+
+          <p className="dt-success-footnote">Your secure email download link is valid for 6 hours. Save the PDF to your device for future access.</p>
           <Link href="/behind-the-screen" className="dt-success-secondary">Return to product page</Link>
         </section>
         <p className="dt-success-footer">DIGITOOT · Digital products. Knowledge that moves you forward.</p>
