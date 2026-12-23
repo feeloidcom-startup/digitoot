@@ -25,7 +25,7 @@ type VerifiedOrder = {
 export default function PaymentSuccessPage() {
   const [order, setOrder] = useState<VerifiedOrder | null>(null);
   const [checked, setChecked] = useState(false);
-  const [downloadStatus, setDownloadStatus] = useState("Preparing your book downloadâ€¦");
+  const [downloadStatus, setDownloadStatus] = useState("Preparing your book download...");
   const downloadStarted = useRef(false);
 
   useEffect(() => {
@@ -109,6 +109,15 @@ export default function PaymentSuccessPage() {
     return () => { cancelled = true; };
   }, []);
 
+  // If the primary confirmation UI cannot obtain/render the verified order,
+  // hand off to the independent backup route. The backup route re-verifies
+  // against the payment API before displaying success or enabling download.
+  useEffect(() => {
+    if (!checked || order) return;
+    const backupUrl = `/payment-success-backup${window.location.search}`;
+    window.location.replace(backupUrl);
+  }, [checked, order]);
+
   useEffect(() => {
     if (!order || downloadStarted.current) return;
     downloadStarted.current = true;
@@ -141,44 +150,26 @@ export default function PaymentSuccessPage() {
     void startDownload();
   }, [order]);
 
-  if (!checked) return <main className="dt-success"><p className="dt-success-loading">Confirming your verified purchaseâ€¦</p></main>;
+  if (!checked) return <main className="dt-success"><p className="dt-success-loading">Confirming your verified purchase...</p></main>;
 
   if (!order) {
     return (
       <main className="dt-success">
         <div className="dt-success-wrap">
-          <div className="dt-success-card dt-success-error-card">
-            <span className="dt-success-label">DIGITOOT · PURCHASE UPDATE</span>
-            <div className="dt-success-info-mark">i</div>
-            <h1>A Technical Issue Occurred</h1>
-            <p>
-              We’re experiencing a technical issue displaying your payment confirmation.
-            </p>
-            <p>
-              We could not confirm your purchase status in this browser. Please do not pay again. Contact support@digitoot.com with your order reference so we can check your payment.
-            </p>
-            <p>
-              Please check your inbox and spam folder.
-            </p>
-            <a
-              href="https://mail.google.com/mail/u/0/#inbox"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="dt-success-email-link"
-            >
-              Open Email Inbox
+          <div className="dt-success-card">
+            <span className="dt-success-label">DIGITOOT · SECURE CONFIRMATION</span>
+            <h1>Opening your secure confirmation…</h1>
+            <p>We’re checking your payment with our server and opening the backup confirmation page.</p>
+            <a className="dt-success-email-link" href={`/payment-success-backup${typeof window !== "undefined" ? window.location.search : ""}`}>
+              Open backup confirmation
             </a>
-            <p className="dt-success-no-repayment">
-              There is no need to make another payment while checking your email.
-            </p>
-            <Link href="/behind-the-screen" className="dt-success-secondary">
-              Back to Digitoot
-            </Link>
+            <p className="dt-success-no-repayment">Please do not make another payment while we check your order.</p>
           </div>
         </div>
       </main>
     );
   }
+
   const firstName = order.firstName || order.name.split(" ")[0];
 
   return (
@@ -187,7 +178,7 @@ export default function PaymentSuccessPage() {
         <Link href="/behind-the-screen" className="dt-success-back">â† Back to Digitoot</Link>
         <section className="dt-success-card">
           <div className="dt-success-topline"><span>DIGITOOT</span><span>SECURE ORDER CONFIRMATION</span></div>
-          <div className="dt-success-mark" aria-label="Payment successful">âœ“</div>
+          <div className="dt-success-mark" aria-label="Payment successful">&#10003;</div>
           <span className="dt-success-label">PAYMENT VERIFIED</span>
           <h1>Congratulations, {firstName}<span>!</span></h1>
           <p className="dt-success-intro">Your purchase is confirmed. Your next chapter starts now.</p>
@@ -202,15 +193,15 @@ export default function PaymentSuccessPage() {
             </div>
           </div>
 
-          <div className="dt-success-download-state" role="status"><span className="dt-success-download-icon">â†“</span><p>{downloadStatus}</p></div>
-          <a href={order.downloadUrl} className="dt-success-button">Download your playbook <span aria-hidden="true">â†’</span></a>
+          <div className="dt-success-download-state" role="status"><span className="dt-success-download-icon">&#8595;</span><p>{downloadStatus}</p></div>
+          <a href={order.downloadUrl} className="dt-success-button">Download your playbook <span aria-hidden="true">&#8594;</span></a>
 
           <div className="dt-success-details">
             <div><span>Order ID</span><strong>{order.orderId}</strong></div>
             <div><span>Payment ID</span><strong>{order.paymentId}</strong></div>
             <div><span>Email</span><strong>{order.email}</strong></div>
             <div><span>Mobile</span><strong>{order.mobile}</strong></div>
-            <div><span>Amount paid</span><strong>â‚¹{order.amount}</strong></div>
+            <div><span>Amount paid</span><strong>&#8377;{order.amount}</strong></div>
             <div><span>Payment status</span><strong className="dt-payment-verified">Verified · Paid</strong></div>
           </div>
 
