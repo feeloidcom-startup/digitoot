@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import "./success.css";
+import { trackMetaPurchase } from "@/lib/meta-pixel";
 
 type VerifiedOrder = {
   orderId: string;
@@ -85,7 +86,10 @@ export default function PaymentSuccessPage() {
             sessionStorage.setItem("digitoot_verified_order", JSON.stringify(verifiedOrder));
             sessionStorage.removeItem("digitoot_pending_order");
 
-            if (!cancelled) setOrder(verifiedOrder);
+            if (!cancelled) {
+              trackMetaPurchase(verifiedOrder);
+              setOrder(verifiedOrder);
+            }
             return;
           }
 
