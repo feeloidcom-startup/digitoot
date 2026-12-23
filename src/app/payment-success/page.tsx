@@ -175,7 +175,7 @@ export default function PaymentSuccessPage() {
   return (
     <main className="dt-success">
       <div className="dt-success-wrap">
-        <Link href="/behind-the-screen" className="dt-success-back">â† Back to Digitoot</Link>
+        <Link href="/behind-the-screen" className="dt-success-back">Back to Digitoot</Link>
         <section className="dt-success-card">
           <div className="dt-success-topline"><span>DIGITOOT</span><span>SECURE ORDER CONFIRMATION</span></div>
           <div className="dt-success-mark" aria-label="Payment successful">&#10003;</div>
