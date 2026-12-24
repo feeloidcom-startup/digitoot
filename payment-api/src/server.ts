@@ -1,4 +1,4 @@
-﻿import express, { Request, Response } from "express";
+import express, { Request, Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
@@ -130,10 +130,22 @@ function createDownloadToken(orderId: string, email: string) {
 }
 
 function readDownloadToken(token: string) {
+  if (typeof token !== "string" || token.length === 0 || token.length > 4096) {
+    throw new Error("Invalid download token.");
+  }
+
   const parts = token.split(".");
   if (parts.length !== 2) throw new Error("Invalid download token.");
 
   const [payload, signature] = parts;
+
+  if (
+    !/^[A-Za-z0-9_-]+$/.test(payload) ||
+    !/^[a-f0-9]{64}$/i.test(signature)
+  ) {
+    throw new Error("Invalid download token.");
+  }
+
   const expected = crypto
     .createHmac("sha256", downloadSecret!)
     .update(payload)
@@ -146,11 +158,29 @@ function readDownloadToken(token: string) {
     throw new Error("Invalid download token.");
   }
 
-  const data = JSON.parse(
-    Buffer.from(payload, "base64url").toString("utf8")
-  );
+  let data: unknown;
+  try {
+    data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  } catch {
+    throw new Error("Invalid download token.");
+  }
 
-  if (Date.now() > data.expiresAt) {
+  if (
+    !data ||
+    typeof data !== "object" ||
+    typeof (data as any).orderId !== "string" ||
+    (data as any).orderId.length === 0 ||
+    (data as any).orderId.length > 100 ||
+    typeof (data as any).email !== "string" ||
+    (data as any).email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((data as any).email) ||
+    typeof (data as any).expiresAt !== "number" ||
+    !Number.isSafeInteger((data as any).expiresAt)
+  ) {
+    throw new Error("Invalid download token.");
+  }
+
+  if (Date.now() >= (data as any).expiresAt) {
     throw new Error("Download link expired.");
   }
 
@@ -501,6 +531,250 @@ async function markPaymentVerified(
   };
 }
 
+
+
+// Separate hosted Payment Link delivery for The AI Playbook for Students.
+// The existing Behind the Screen ₹199 flow above remains unchanged.
+const AI_PLAYBOOK_AMOUNT = 5900;
+const AI_PLAYBOOK_NAME = "The AI Playbook for Students";
+const AI_PLAYBOOK_SHORT_URL = (process.env.AI_PLAYBOOK_RAZORPAY_SHORT_URL || "https://rzp.io/rzp/Digitoot").replace(/\/$/, "");
+const AI_PLAYBOOK_LINK_TTL_MS = 8 * 60 * 60 * 1000;
+
+function createAiPlaybookDownloadToken(paymentId: string, email: string, expiresAt: number) {
+  const payload = Buffer.from(JSON.stringify({
+    product: "ai-playbook-for-students",
+    paymentId,
+    email,
+    expiresAt,
+  })).toString("base64url");
+  const signature = crypto.createHmac("sha256", downloadSecret!).update(payload).digest("hex");
+  return `${payload}.${signature}`;
+}
+
+function readAiPlaybookDownloadToken(token: string) {
+  if (typeof token !== "string" || token.length > 4096) throw new Error("Invalid download token.");
+  const parts = token.split(".");
+  if (parts.length !== 2) throw new Error("Invalid download token.");
+  const [payload, signature] = parts;
+  if (!/^[A-Za-z0-9_-]+$/.test(payload) || !/^[a-f0-9]{64}$/i.test(signature)) throw new Error("Invalid download token.");
+  const expected = crypto.createHmac("sha256", downloadSecret!).update(payload).digest("hex");
+  const a = Buffer.from(signature, "hex");
+  const b = Buffer.from(expected, "hex");
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) throw new Error("Invalid download token.");
+  const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
+  if (data?.product !== "ai-playbook-for-students" || typeof data.paymentId !== "string" ||
+      typeof data.email !== "string" || typeof data.expiresAt !== "number" || !Number.isSafeInteger(data.expiresAt)) {
+    throw new Error("Invalid download token.");
+  }
+  if (Date.now() >= data.expiresAt) throw new Error("Download link expired.");
+  return data as { product: string; paymentId: string; email: string; expiresAt: number };
+}
+
+async function razorpayGet(pathname: string) {
+  const keyId = process.env.RAZORPAY_KEY_ID;
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keyId || !keySecret) throw new Error("Razorpay credentials are not configured.");
+  const response = await fetch(`https://api.razorpay.com/v1/${pathname}`, {
+    headers: { Authorization: `Basic ${Buffer.from(`${keyId}:${keySecret}`).toString("base64")}` },
+    cache: "no-store",
+  });
+  const body: any = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body?.error?.description || "Unable to verify Razorpay transaction.");
+  return body;
+}
+
+function verifyPaymentLinkCallbackSignature(input: {
+  paymentLinkId: string; referenceId: string; status: string; paymentId: string; signature: string;
+}) {
+  const { keySecret } = getRazorpay();
+  const expected = crypto.createHmac("sha256", keySecret)
+    .update(`${input.paymentLinkId}|${input.referenceId}|${input.status}|${input.paymentId}`)
+    .digest("hex");
+  const a = Buffer.from(input.signature, "hex");
+  const b = Buffer.from(expected, "hex");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+async function sendAiPlaybookConfirmation(paymentId: string) {
+  const db = getFirebase();
+  const ref = db.collection("digitoot_ai_playbook_orders").doc(paymentId);
+  const now = Date.now();
+  const claim: any = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return { claimed: false };
+    const order = snap.data()!;
+    if (order.status !== "paid" || order.emailStatus === "sent") return { claimed: false };
+    const attempts = Number(order.emailAttempts || 0);
+    const lockAt = Number(order.emailLockAt || 0);
+    const lastAttempt = Number(order.emailLastAttemptAt || 0);
+    if (order.emailStatus === "sending" && now - lockAt < 5 * 60 * 1000) return { claimed: false };
+    if (attempts >= 5 || (attempts > 0 && now - lastAttempt < 60 * 1000)) return { claimed: false };
+    tx.update(ref, { emailStatus: "sending", emailAttempts: attempts + 1, emailLastAttemptAt: now, emailLockAt: now });
+    return { claimed: true, order };
+  });
+  if (!claim.claimed) return;
+
+  let sent = false;
+  let messageId: string | null = null;
+  let errorText: string | null = null;
+  try {
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.RESEND_FROM_EMAIL;
+    if (!apiKey || !from) throw new Error("Resend is not configured.");
+    const order = claim.order;
+    const expiresAt = Number(order.downloadExpiresAt);
+    const token = createAiPlaybookDownloadToken(paymentId, order.email, expiresAt);
+    const baseUrl = (process.env.API_PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
+    const downloadUrl = `${baseUrl}/api/ai-playbook/download/${token}`;
+    const safe = (value: string) => String(value || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+    const name = safe(order.name || "Student");
+    const orderRef = safe(paymentId);
+    const url = safe(downloadUrl);
+    const html = `<!doctype html><html><body style="margin:0;background:#f3f6fc;font-family:Arial,sans-serif;color:#14213d;padding:24px 10px"><table role="presentation" width="600" style="max-width:600px;width:100%;margin:auto;background:#fff;border-radius:14px;overflow:hidden"><tr><td style="background:#101d38;text-align:center;padding:28px"><img src="https://digitoot.com/brand/digitoot-email-logo.png" width="132" alt="Digitoot"><p style="color:#a9c5ff;font-size:11px;letter-spacing:2px">Digital knowledge. Delivered simply.</p></td></tr><tr><td style="padding:32px;text-align:center"><p style="color:#18834c;font-weight:bold">✓ PAYMENT VERIFIED</p><h1 style="color:#101d38">Your purchase is confirmed!</h1><p>Thank you, <strong>${name}</strong>.</p><img src="https://digitoot.com/products/ai-playbook/ai-playbook-cover.png" width="170" alt="The AI Playbook for Students cover" style="max-width:100%;height:auto;border-radius:8px"><h2>The AI Playbook for Students</h2><p style="color:#65738a">10 chapters · Digital PDF · ₹59</p><p>Your secure download link is valid for 8 hours after purchase.</p><p style="margin:28px 0"><a href="${url}" style="display:inline-block;background:#c21855;color:#fff;text-decoration:none;padding:16px 28px;border-radius:8px;font-weight:bold">Download Your Playbook →</a></p><p style="font-size:12px;color:#65738a">Order / Payment ID: ${orderRef}</p></td></tr><tr><td style="background:#101d38;color:#dbe5f5;text-align:center;padding:24px;font-size:12px">Thank you for choosing Digitoot.<br><a href="https://digitoot.com" style="color:#a9c5ff">digitoot.com</a><br>Support: support@digitoot.com</td></tr></table></body></html>`;
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from, to: [order.email], subject: "Your AI Playbook for Students is ready | Digitoot", html,
+        text: `Thank you ${order.name || "Student"}. Your ₹59 payment is verified. Download your AI Playbook: ${downloadUrl}\nThis secure link expires 8 hours after purchase.`,
+      }),
+    });
+    const result: any = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result?.message || "Email provider rejected the message.");
+    sent = true;
+    messageId = result.id || null;
+  } catch (error: any) {
+    errorText = String(error?.message || "Email delivery failed.").slice(0, 500);
+    console.error("AI Playbook confirmation email failed:", errorText);
+  }
+  await ref.update({
+    emailStatus: sent ? "sent" : "failed", emailSent: sent, emailMessageId: messageId,
+    emailLastError: errorText, emailUpdatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    emailLockAt: admin.firestore.FieldValue.delete(),
+  });
+}
+
+async function recordAiPlaybookPayment(input: {
+  paymentLink: any; payment: any; source: "callback" | "webhook";
+}) {
+  const { paymentLink, payment } = input;
+  const configuredUrl = AI_PLAYBOOK_SHORT_URL.toLowerCase();
+  const receivedUrl = String(paymentLink?.short_url || "").replace(/\/$/, "").toLowerCase();
+  if (receivedUrl !== configuredUrl || paymentLink?.status !== "paid" ||
+      paymentLink?.amount !== AI_PLAYBOOK_AMOUNT || paymentLink?.amount_paid !== AI_PLAYBOOK_AMOUNT ||
+      paymentLink?.currency !== "INR" || payment?.status !== "captured" ||
+      payment?.amount !== AI_PLAYBOOK_AMOUNT || payment?.currency !== "INR" ||
+      !paymentLink?.order_id || payment?.order_id !== paymentLink.order_id ||
+      (payment?.payment_link_id && payment.payment_link_id !== paymentLink?.id) || !payment?.id) {
+    throw new Error("AI Playbook payment does not match the configured ₹59 payment link.");
+  }
+  const email = String(payment?.email || paymentLink?.customer?.email || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("A valid customer email is required on the Razorpay payment.");
+  const name = String(paymentLink?.customer?.name || payment?.notes?.customer_name || "Student").trim().slice(0, 100) || "Student";
+  const paymentId = String(payment.id);
+  const db = getFirebase();
+  const ref = db.collection("digitoot_ai_playbook_orders").doc(paymentId);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (snap.exists) {
+      const old = snap.data()!;
+      if (old.status !== "paid" || old.amount !== AI_PLAYBOOK_AMOUNT || old.email !== email) throw new Error("Conflicting payment record.");
+      return;
+    }
+    const paidAtMs = Date.now();
+    tx.set(ref, {
+      orderId: paymentLink.order_id || paymentLink.id,
+      paymentLinkId: paymentLink.id,
+      paymentId,
+      product: "ai-playbook-for-students",
+      productName: AI_PLAYBOOK_NAME,
+      name, email, mobile: payment?.contact || paymentLink?.customer?.contact || null,
+      amount: AI_PLAYBOOK_AMOUNT, currency: "INR", status: "paid", source: input.source,
+      paidAtMs, downloadExpiresAt: paidAtMs + AI_PLAYBOOK_LINK_TTL_MS,
+      createdAt: admin.firestore.FieldValue.serverTimestamp(),
+      emailStatus: "pending", emailAttempts: 0,
+    });
+  });
+  await sendAiPlaybookConfirmation(paymentId);
+  const expiresAt = Date.now() + AI_PLAYBOOK_LINK_TTL_MS;
+  const snap = await ref.get();
+  const order = snap.data()!;
+  const token = createAiPlaybookDownloadToken(paymentId, email, Number(order.downloadExpiresAt || expiresAt));
+  const baseUrl = (process.env.API_PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
+  return { paymentId, orderId: String(order.orderId), name: order.name, email, amount: 59,
+    status: "paid", verified: true, downloadUrl: `${baseUrl}/api/ai-playbook/download/${token}`,
+    expiresAt: Number(order.downloadExpiresAt), emailStatus: order.emailStatus || "pending" };
+}
+
+app.post("/api/ai-playbook/payments/verify-link", express.json(), async (req: Request, res: Response) => {
+  try {
+    const paymentLinkId = String(req.body.razorpay_payment_link_id || "");
+    const paymentId = String(req.body.razorpay_payment_id || "");
+    const referenceId = String(req.body.razorpay_payment_link_reference_id || "");
+    const status = String(req.body.razorpay_payment_link_status || "");
+    const signature = String(req.body.razorpay_signature || "");
+    if (!/^plink_[A-Za-z0-9]+$/.test(paymentLinkId) || !/^pay_[A-Za-z0-9]+$/.test(paymentId) || status !== "paid" || !/^[a-f0-9]{64}$/i.test(signature)) {
+      return res.status(400).json({ verified: false, error: "Payment confirmation details are incomplete." });
+    }
+    if (!verifyPaymentLinkCallbackSignature({ paymentLinkId, referenceId, status, paymentId, signature })) {
+      return res.status(400).json({ verified: false, error: "Razorpay payment signature verification failed." });
+    }
+    const [paymentLink, payment] = await Promise.all([
+      razorpayGet(`payment_links/${encodeURIComponent(paymentLinkId)}`),
+      razorpayGet(`payments/${encodeURIComponent(paymentId)}`),
+    ]);
+    if (paymentLink.reference_id && String(paymentLink.reference_id) !== referenceId) {
+      return res.status(400).json({ verified: false, error: "Payment reference does not match." });
+    }
+    const result = await recordAiPlaybookPayment({ paymentLink, payment, source: "callback" });
+    return res.json(result);
+  } catch (error: any) {
+    console.error("AI Playbook payment-link verification failed:", error);
+    return res.status(400).json({ verified: false, error: error?.message || "Payment is not verified yet." });
+  }
+});
+
+app.post("/api/ai-playbook/orders/status", express.json(), async (req: Request, res: Response) => {
+  try {
+    const paymentId = String(req.body.paymentId || "").trim();
+    if (!/^pay_[A-Za-z0-9]+$/.test(paymentId)) return res.status(400).json({ verified: false, error: "Valid payment reference required." });
+    const snap = await getFirebase().collection("digitoot_ai_playbook_orders").doc(paymentId).get();
+    if (!snap.exists) return res.status(202).json({ verified: false, status: "pending" });
+    const order = snap.data()!;
+    if (order.status !== "paid" || order.amount !== AI_PLAYBOOK_AMOUNT || order.currency !== "INR") return res.status(202).json({ verified: false, status: "pending" });
+    const token = createAiPlaybookDownloadToken(paymentId, order.email, Number(order.downloadExpiresAt));
+    const baseUrl = (process.env.API_PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/$/, "");
+    return res.json({ verified: true, paymentId, orderId: order.orderId, name: order.name, email: order.email,
+      amount: 59, status: "paid", downloadUrl: `${baseUrl}/api/ai-playbook/download/${token}`,
+      expiresAt: order.downloadExpiresAt, emailStatus: order.emailStatus || "pending" });
+  } catch (error) {
+    console.error("AI Playbook order status failed:", error);
+    return res.status(500).json({ verified: false, error: "Unable to check payment status." });
+  }
+});
+
+app.get("/api/ai-playbook/download/:token", async (req: Request, res: Response) => {
+  try {
+    const token = readAiPlaybookDownloadToken(String(req.params.token));
+    const snap = await getFirebase().collection("digitoot_ai_playbook_orders").doc(token.paymentId).get();
+    if (!snap.exists) return res.status(404).send("Purchase not found.");
+    const order = snap.data()!;
+    if (order.status !== "paid" || order.product !== "ai-playbook-for-students" ||
+        order.email !== token.email || order.amount !== AI_PLAYBOOK_AMOUNT || order.currency !== "INR" ||
+        Number(order.downloadExpiresAt) !== token.expiresAt || Date.now() >= Number(order.downloadExpiresAt)) {
+      return res.status(403).send("Verified purchase required or download link expired.");
+    }
+    const filePath = path.resolve(process.env.AI_PLAYBOOK_PRIVATE_EBOOK_PATH || "private/ebooks/AI-Playbook-for-Students.pdf");
+    if (!fs.existsSync(filePath)) return res.status(404).send("The AI Playbook PDF is not installed in private storage yet.");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.download(filePath, "The-AI-Playbook-for-Students.pdf");
+  } catch (error: any) {
+    return res.status(403).send(error?.message || "Download link is invalid or expired.");
+  }
+});
+
 app.post("/api/orders/create", express.json(), async (req: Request, res: Response) => {
   try {
     const name = String(req.body.name || "").trim();
@@ -693,10 +967,21 @@ app.post(
         const orderId = payment?.order_id;
         const paymentId = payment?.id;
 
+        // Payment Link captures are handled by payment_link.paid below; do not
+        // route them through the legacy ₹199 order verifier.
         if (orderId && paymentId) {
-          await verifyCapturedPayment(String(orderId), String(paymentId));
-          await markPaymentVerified(String(orderId), String(paymentId));
+          const legacyOrder = await getFirebase().collection("digitoot_orders").doc(String(orderId)).get();
+          if (legacyOrder.exists) {
+            await verifyCapturedPayment(String(orderId), String(paymentId));
+            await markPaymentVerified(String(orderId), String(paymentId));
+          }
         }
+      }
+      if (event.event === "payment_link.paid") {
+        const paymentLink = event.payload?.payment_link?.entity;
+        const payment = event.payload?.payment?.entity;
+        if (!paymentLink || !payment) throw new Error("Payment Link webhook payload is incomplete.");
+        await recordAiPlaybookPayment({ paymentLink, payment, source: "webhook" });
       }
 
       return res.json({ received: true });
@@ -717,7 +1002,14 @@ app.get("/api/download/:token", async (req: Request, res: Response) => {
 
     const order = snap.data()!;
 
-    if (order.status !== "paid" || order.email !== token.email) {
+    if (
+      order.status !== "paid" ||
+      order.email !== token.email ||
+      order.amount !== PRODUCT_AMOUNT ||
+      order.currency !== "INR" ||
+      typeof order.paymentId !== "string" ||
+      order.paymentId.length === 0
+    ) {
       return res.status(403).send("Verified purchase required.");
     }
 
