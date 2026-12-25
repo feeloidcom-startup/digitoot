@@ -1,10 +1,29 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
 
+const siteUrl = "https://digitoot.com";
+
 export const metadata: Metadata = {
-  title: "Digitoot - Digital Products Marketplace",
-  description: "Discover e-books, guides, templates and digital products at Digitoot.",
+  metadataBase: new URL(siteUrl),
+  title: "Digitoot | Digital Books & Learning Resources",
+  description:
+    "Explore practical digital books, guides and learning resources at Digitoot. Discover ideas, build skills and learn something valuable.",
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "Digitoot",
+    title: "Digitoot | Digital Books & Learning Resources",
+    description:
+      "Explore practical digital books, guides and learning resources at Digitoot.",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Digitoot digital products" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Digitoot | Digital Books & Learning Resources",
+    description: "Explore practical digital books, guides and learning resources at Digitoot.",
+    images: ["/opengraph-image"],
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -12,7 +31,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en">
       <body>
         {children}
-
         <Script id="meta-pixel" strategy="beforeInteractive">
           {`
             !function(f,b,e,v,n,t,s)
@@ -30,7 +48,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             fbq('track', 'PageView');
           `}
         </Script>
-
         <noscript>
           <img
             height="1"
