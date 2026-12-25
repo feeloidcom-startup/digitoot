@@ -88,3 +88,4 @@ payment-api/private/ebooks/*.pdf
 # Local credentials
 *firebase-adminsdk*.json
 service-account*.json
+.env*

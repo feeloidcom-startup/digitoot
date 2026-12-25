@@ -35,3 +35,198 @@
 .ai-book-site a.ai-buy-button:hover {
  background:#a91449;
 }
+
+/* =========================================================
+   COMPLETE RESPONSIVE LAYOUT — AI PLAYBOOK LANDING PAGE
+   Mobile header follows the compact logo + primary CTA layout.
+   Desktop navigation and desktop composition remain unchanged.
+   ========================================================= */
+.ai-book-site{width:100%;max-width:100%;overflow-x:clip}
+.ai-book-site img{max-width:100%}
+.ai-book-site section,.ai-book-site header,.ai-book-site footer{min-width:0}
+.ai-header{width:100%}
+.ai-hero{width:100%}
+.ai-section-wrap{width:100%}
+.ai-buy-card{width:100%}
+
+@media (max-width: 700px){
+  .ai-announcement{min-height:48px;padding:8px 10px;gap:6px;letter-spacing:.65px;font-size:8px;line-height:1.25}
+  .ai-announcement del{font-size:8px}
+  .ai-announcement .ai-offer-price{padding:7px 10px;font-size:9px;letter-spacing:.4px;border-radius:6px}
+  .ai-announcement .ai-offer-tail{font-size:8px;letter-spacing:.45px}
+
+  /* Compact mobile header: logo left, one clear action right. */
+  .ai-header{height:76px;padding:9px 19px;gap:12px;justify-content:space-between}
+  .ai-brand{width:65px;height:65px;flex:0 0 65px}
+  .ai-nav{display:none!important}
+  .ai-header-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:12px 15px;border-radius:9px;font-size:11px;white-space:nowrap}
+  .ai-header-cta span{margin-left:2px}
+
+  /* Hero: readable copy first, then a prominent, unobstructed real cover. */
+  .ai-hero{display:flex;flex-direction:column;align-items:stretch;gap:18px;min-height:0;padding:37px 20px 38px}
+  .ai-hero-copy{width:100%;max-width:600px;margin:0 auto}
+  .ai-eyebrow{font-size:8px;letter-spacing:1.45px;gap:9px;line-height:1.5}
+  .ai-eyebrow span{width:22px;flex:0 0 22px}
+  .ai-hero h1{font-size:clamp(36px,9.2vw,49px);line-height:1.08;letter-spacing:-1.8px;margin:18px 0 15px;overflow-wrap:normal}
+  .ai-hero-lede{max-width:100%;font-size:14px;line-height:1.75;margin:0}
+  .ai-hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:15px;margin:22px 0 20px}
+  .ai-button{min-height:52px;padding:15px 17px;font-size:11px;gap:13px}
+  .ai-button-primary{flex:1 1 190px;max-width:100%;justify-content:space-between}
+  .ai-text-link{font-size:11px;white-space:nowrap}
+  .ai-countdown{max-width:100%;gap:9px;margin:0 0 20px;padding:9px 11px}
+  .ai-countdown-label{font-size:7px;letter-spacing:.75px}
+  .ai-countdown-time{font-size:14px;letter-spacing:1px}
+  .ai-proof-row{width:100%;justify-content:flex-start;gap:clamp(12px,4vw,22px)}
+  .ai-proof-row div{min-width:0}
+  .ai-proof-row strong{font-size:20px;line-height:1.2}
+  .ai-proof-row span{font-size:9px;line-height:1.35}
+  .ai-proof-row i{height:29px;flex:0 0 1px}
+  .ai-small-note{font-size:9px;line-height:1.6;margin:14px 0 0}
+
+  .ai-hero-art{width:100%;height:auto;min-height:0;aspect-ratio:auto;display:flex;align-items:center;justify-content:center;isolation:isolate;margin:2px auto 0;padding:28px 10px 34px;overflow:visible}
+  .ai-cover-orbit{width:min(82vw,350px);height:auto;aspect-ratio: .91 / 1;top:50%;left:50%;transform:translate(-50%,-50%) rotate(5deg);border-radius:48% 48% 18px 18px;background:linear-gradient(145deg,#fde8ef,#f7d5e1)}
+  .ai-cover-frame{z-index:1;width:clamp(205px,61vw,270px);max-width:78%;height:auto;transform:perspective(1000px) rotateY(-5deg) rotateZ(-1.5deg);filter:drop-shadow(14px 19px 18px #17192335);border-radius:3px}
+  .ai-cover-frame img{display:block;width:100%;height:auto;object-fit:contain;opacity:1!important;visibility:visible}
+  .ai-cover-frame::before{right:-8px;width:9px;top:6px;height:calc(100% - 12px)}
+  .ai-cover-frame::after{bottom:-9px;height:11px}
+  .ai-float-tag{z-index:2;padding:9px 10px;font-size:7px;letter-spacing:.65px;border-radius:6px}
+  .ai-float-top{right:1%;top:12%;}
+  .ai-float-bottom{left:0;bottom:9%;gap:7px}
+  .ai-float-bottom strong{font-size:22px}
+  .ai-float-bottom span{font-size:7px}
+
+  .ai-trust-strip{min-height:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;padding:16px 12px;font-size:7px;letter-spacing:.65px;white-space:normal;line-height:1.5}
+  .ai-trust-strip b{font-size:9px}
+
+  .ai-section-wrap{padding-left:20px;padding-right:20px}
+  .ai-problem-section{padding-top:62px;padding-bottom:62px}
+  .ai-section-kicker{font-size:8px;letter-spacing:1.35px;line-height:1.6}
+  .ai-section-heading{display:grid;grid-template-columns:1fr;gap:14px;margin:14px 0 25px;align-items:start}
+  .ai-section-heading h2,.ai-method-grid h2,.ai-audience-grid h2,.ai-faq-section h2{font-size:clamp(30px,7.8vw,40px);line-height:1.13;letter-spacing:-1.35px}
+  .ai-section-heading>p,.ai-audience-grid>div>p{font-size:12px;line-height:1.8}
+  .ai-problem-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ai-problem-grid article{min-height:0;padding:17px 14px;border-radius:8px}
+  .ai-problem-grid article>span{font-size:16px}
+  .ai-problem-grid h3{font-size:12px;line-height:1.35;margin:12px 0 6px}
+  .ai-problem-grid p{font-size:10px;line-height:1.65}
+  .ai-solution-note{margin-top:20px;padding:20px 18px}
+  .ai-solution-note>span{font-size:8px;letter-spacing:1.2px}
+  .ai-solution-note h3{font-size:19px;line-height:1.35}
+  .ai-solution-note p{font-size:11px;line-height:1.75}
+
+  .ai-inside-section{padding:62px 0 66px}
+  .ai-inside-heading{margin-bottom:24px}
+  .ai-chapter-grid{grid-template-columns:1fr;gap:10px}
+  .ai-chapter-card{min-height:0;padding:19px 18px}
+  .ai-chapter-top>span{font-size:20px}
+  .ai-chapter-top small{font-size:8px}
+  .ai-chapter-card h3{font-size:14px;line-height:1.4;margin:12px 0 7px}
+  .ai-chapter-card p{font-size:11px;line-height:1.7}
+  .ai-card-rule{margin:13px 0 10px}
+  .ai-card-foot{font-size:7px;letter-spacing:.7px;line-height:1.5}
+  .ai-content-note{font-size:9px;line-height:1.7}
+
+  .ai-method-section{padding:64px 0}
+  .ai-method-grid{display:grid;grid-template-columns:1fr;gap:27px}
+  .ai-method-grid h2{margin:13px 0}
+  .ai-method-lede{font-size:12px;line-height:1.8}
+  .ai-method-list>div{gap:14px;padding:16px 0}
+  .ai-method-list>div>b{font-size:17px}
+  .ai-method-list h3{font-size:13px}
+  .ai-method-list p{font-size:10px;line-height:1.7}
+
+  .ai-audience-section{padding:62px 0}
+  .ai-audience-grid{display:grid;grid-template-columns:1fr;gap:22px}
+  .ai-audience-grid h2{margin:13px 0}
+  .ai-audience-grid>div>p{margin-top:12px}
+  .ai-audience-list>div{padding:13px 0;font-size:11px;line-height:1.55;align-items:flex-start}
+
+  .ai-buy-section{padding:58px 16px}
+  .ai-buy-card{max-width:480px;grid-template-columns:minmax(0,1fr);gap:22px;padding:21px 18px;border-radius:10px}
+  .ai-buy-cover{width:min(220px,72%);margin:0 auto;padding:8px}
+  .ai-buy-cover img{width:100%;height:auto;object-fit:contain}
+  .ai-buy-details{min-width:0}
+  .ai-buy-details h2{font-size:29px;line-height:1.15;margin:10px 0 5px;letter-spacing:-.8px}
+  .ai-buy-subtitle{font-size:12px;line-height:1.6}
+  .ai-buy-meta{gap:6px;margin:13px 0}
+  .ai-buy-meta span{font-size:7px;padding:7px 6px;letter-spacing:.45px}
+  .ai-buy-description{font-size:11px;line-height:1.75}
+  .ai-price-row{gap:10px;flex-wrap:wrap;margin:14px 0}
+  .ai-price-row del{font-size:15px}
+  .ai-price-row strong{font-size:32px}
+  .ai-price-row span{font-size:9px}
+  .ai-buy-details .ai-countdown{margin:0 0 14px;padding:9px 10px;gap:8px}
+  .ai-buy-details .ai-countdown-label{font-size:7px}
+  .ai-buy-details .ai-countdown-time{font-size:14px}
+  .ai-book-site a.ai-buy-button{min-height:52px;font-size:12px}
+  .ai-secure-note{font-size:8px;line-height:1.65}
+
+  .ai-faq-section{padding-top:62px;padding-bottom:68px}
+  .ai-faq-section h2{margin:13px 0 22px}
+  .ai-faq-list details{padding:16px 0}
+  .ai-faq-list summary{font-size:12px;line-height:1.5;gap:12px}
+  .ai-faq-list summary span{flex:0 0 auto}
+  .ai-faq-list details p{font-size:10px;line-height:1.75}
+
+  .ai-footer{padding:34px 20px 23px}
+  .ai-footer-main{display:flex;flex-direction:column;align-items:flex-start;gap:22px;padding-bottom:23px}
+  .ai-footer-brand-group{width:100%;align-items:center;gap:13px}
+  .ai-footer-logo-box{width:70px;height:70px;flex:0 0 70px}
+  .ai-footer-brand-copy{min-width:0;gap:6px}
+  .ai-footer-tagline{font-size:11px;line-height:1.5}
+  .ai-footer-domain{font-size:13px}
+  .ai-footer-author{font-size:9px}
+  .ai-footer-right{align-items:flex-start;text-align:left;font-size:10px;line-height:1.6;gap:5px}
+  .ai-footer-bottom{display:flex;flex-direction:column;align-items:flex-start;gap:15px;padding-top:18px}
+  .ai-footer-policy-links{gap:12px 17px}
+  .ai-footer-policy-links a{font-size:10px}
+  .ai-footer-bottom-note{text-align:left;font-size:9px}
+}
+
+@media (max-width: 380px){
+  .ai-announcement{gap:5px;padding-left:6px;padding-right:6px;font-size:7px;letter-spacing:.35px}
+  .ai-announcement del{font-size:7px}
+  .ai-announcement .ai-offer-price{font-size:8px;padding:6px 7px}
+  .ai-announcement .ai-offer-tail{font-size:7px;letter-spacing:.2px}
+  .ai-header{padding-left:14px;padding-right:14px;height:70px}
+  .ai-brand{width:58px;height:58px;flex-basis:58px}
+  .ai-header-cta{min-height:42px;padding:10px 11px;font-size:10px}
+  .ai-hero{padding:31px 16px 32px}
+  .ai-hero h1{font-size:clamp(33px,9vw,38px);letter-spacing:-1.5px}
+  .ai-hero-lede{font-size:13px}
+  .ai-hero-actions{gap:12px}
+  .ai-button-primary{flex-basis:175px;padding:14px 13px;font-size:10px}
+  .ai-text-link{font-size:10px}
+  .ai-proof-row{gap:11px}
+  .ai-proof-row strong{font-size:18px}
+  .ai-proof-row span{font-size:8px}
+  .ai-cover-frame{width:clamp(190px,64vw,235px)}
+  .ai-float-tag{font-size:6px;padding:8px}
+  .ai-section-wrap{padding-left:16px;padding-right:16px}
+  .ai-problem-grid{gap:8px}
+  .ai-problem-grid article{padding:14px 11px}
+  .ai-trust-strip{font-size:6px;gap:7px 8px}
+  .ai-buy-section{padding-left:12px;padding-right:12px}
+  .ai-buy-card{padding:18px 14px}
+}
+
+@media (min-width:701px) and (max-width:1024px){
+  .ai-header{padding-left:25px;padding-right:25px}
+  .ai-nav{gap:20px}
+  .ai-hero{padding-left:32px;padding-right:32px;gap:22px;min-height:560px}
+  .ai-hero h1{font-size:clamp(42px,5.4vw,56px)}
+  .ai-cover-frame{width:min(310px,78%)}
+  .ai-section-wrap{padding-left:26px;padding-right:26px}
+  .ai-problem-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ai-buy-card{grid-template-columns:210px minmax(0,1fr);gap:30px;padding:32px}
+}
+
+@media (max-width:700px) and (orientation:landscape){
+  .ai-hero-art{padding-top:20px;padding-bottom:24px}
+  .ai-cover-frame{width:min(230px,42vw)}
+  .ai-cover-orbit{width:min(65vw,300px)}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .ai-book-site *, .ai-book-site *::before, .ai-book-site *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
