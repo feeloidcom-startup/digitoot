@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
@@ -64,19 +64,19 @@ export default function AiPlaybookBackupSuccessPage() {
       {order ? <>
         <div className="dt-success-mark" aria-label="Payment successful">&#10003;</div><span className="dt-success-label">PAYMENT VERIFIED</span>
         <h1>Congratulations, {firstName}<span>!</span></h1><p className="dt-success-intro">Your purchase is confirmed. Your next chapter starts now.</p>
-        <div className="dt-success-book"><div className="dt-success-cover"><Image src="/products/ai-playbook/ai-playbook-cover.png" alt="The AI Playbook for Students cover" width={420} height={560} priority /></div><div className="dt-success-book-copy"><span className="dt-success-kicker">YOUR DIGITAL EDITION</span><h2>The AI Playbook for Students</h2><p>Study smarter with AI · 10 chapters</p><span className="dt-success-ready">PDF · Ready to download</span></div></div>
+        <div className="dt-success-book"><div className="dt-success-cover"><Image src="/products/ai-playbook/ai-playbook-cover.png" alt="The AI Playbook for Students cover" width={420} height={560} priority /></div><div className="dt-success-book-copy"><span className="dt-success-kicker">YOUR DIGITAL EDITION</span><h2>The AI Playbook for Students</h2><p>Study smarter with AI Â· 10 chapters</p><span className="dt-success-ready">PDF Â· Ready to download</span></div></div>
         <div className="dt-success-download-state" role="status"><span className="dt-success-download-icon">&#8595;</span><p>{downloadStatus}</p></div>
         <a href={order.downloadUrl} className="dt-success-button" download="The-AI-Playbook-for-Students.pdf">Download your playbook <span aria-hidden="true">&#8594;</span></a>
-        <div className="dt-success-details"><div><span>Order ID</span><strong>{order.orderId}</strong></div><div><span>Payment ID</span><strong>{order.paymentId}</strong></div><div><span>Email</span><strong>{order.email}</strong></div><div><span>Amount paid</span><strong>&#8377;{order.amount}</strong></div><div><span>Payment status</span><strong className="dt-payment-verified">Verified · Paid</strong></div></div>
-        <div className="dt-success-email"><span className="dt-success-email-check">OK</span><p><strong>{order.emailStatus === "sent" ? "Confirmation email accepted by our email provider" : "Your payment is verified; email confirmation is processing"}</strong><br />Your verified purchase is saved for <b>{order.email}</b>. Please check your inbox and spam folder.</p></div>
+        <div className="dt-success-details"><div><span>Order ID</span><strong>{order.orderId}</strong></div><div><span>Payment ID</span><strong>{order.paymentId}</strong></div><div><span>Email</span><strong>{order.email}</strong></div><div><span>Amount paid</span><strong>&#8377;{order.amount}</strong></div><div><span>Payment status</span><strong className="dt-payment-verified">Verified Â· Paid</strong></div></div>
+        <div className="dt-success-email"><span className="dt-success-email-check">OK</span><p><strong>{order.emailStatus === "sent" ? "Confirmation email accepted by our email provider" : "Your payment is verified; email confirmation is processing"}</strong><br />{order.emailStatus === "sent" ? <>The confirmation email was accepted for <b>{order.email}</b>. Please check your inbox and spam folder.</> : <>Your verified purchase is saved for <b>{order.email}</b>. Your PDF is available above. If the email does not arrive, contact <a href="mailto:support@digitoot.com">support@digitoot.com</a>.</>}</p></div>
         <p className="dt-success-footnote">Your secure email download link is valid for 8 hours. Save the PDF to your device for future access.</p>
       </> : <>
         <div className="dt-success-info-mark">!</div><span className="dt-success-label">PAYMENT RECOVERY</span><h1>Recover your purchase</h1>
-        <p className="dt-success-intro">Enter the email address used at checkout. We will verify your ₹59 payment with our server before enabling your download.</p>
+        <p className="dt-success-intro">Enter the email address used at checkout. We will verify your â‚¹59 payment with our server before enabling your download.</p>
         <form onSubmit={check} style={{ maxWidth: 510, margin: "24px auto", textAlign: "left" }}>
           <label htmlFor="ai-recovery-email" style={{ display: "block", marginBottom: 8, color: "#657184", fontSize: 12, fontWeight: 700 }}>Checkout email address</label>
           <input id="ai-recovery-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" required style={{ width: "100%", minHeight: 48, padding: "0 13px", border: "1px solid #dce4ef", borderRadius: 7, font: "14px 'DM Sans',sans-serif" }} />
-          <button type="submit" disabled={busy || !orderId} className="dt-success-button" style={{ border: 0, cursor: "pointer", width: "100%", marginTop: 14 }}>{busy ? "VERIFYING PAYMENT…" : "VERIFY MY PAYMENT"}</button>
+          <button type="submit" disabled={busy || !orderId} className="dt-success-button" style={{ border: 0, cursor: "pointer", width: "100%", marginTop: 14 }}>{busy ? "VERIFYING PAYMENTâ€¦" : "VERIFY MY PAYMENT"}</button>
         </form>
         {error && <p role="alert" style={{ color: "#b42335", fontSize: 12 }}>{error}</p>}
         {!orderId && <p>Order reference is missing. Contact support@digitoot.com with your Razorpay receipt.</p>}
@@ -85,6 +85,7 @@ export default function AiPlaybookBackupSuccessPage() {
       <Link href="/ai-playbook-for-students" className="dt-success-secondary">Return to product page</Link>
       <p className="dt-success-footnote">Need help? <a href="mailto:support@digitoot.com">support@digitoot.com</a></p>
     </section>
-    <p className="dt-success-footer">DIGITOOT · Digital products. Knowledge that moves you forward.</p>
+    <p className="dt-success-footer">DIGITOOT Â· Digital products. Knowledge that moves you forward.</p>
   </div></main>;
 }
+
